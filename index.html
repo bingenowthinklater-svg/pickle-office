@@ -1,0 +1,346 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>피클 합동 비서실</title>
+  <meta name="description" content="여러 피클이 함께 쓰는 작은 오피스. 오피스 맵, 회의실, 작업실을 실시간으로 함께 씁니다." />
+  <meta name="theme-color" content="#f7f2ea" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='88'%3E🏢%3C/text%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body data-view="map">
+  <a class="skip-link" href="#main">본문으로 바로 가기</a>
+
+  <div class="app">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <a class="brand" href="#map" aria-label="피클 합동 비서실 홈">
+          <span class="brand-mark" aria-hidden="true">🏢</span>
+          <span class="brand-text">
+            <strong>피클 합동 비서실</strong>
+            <small>PICKLE OFFICE</small>
+          </span>
+        </a>
+
+        <nav class="tabs" aria-label="공간 이동">
+          <a class="tab" data-view="map" href="#map" aria-selected="true">
+            <span class="tab-emoji" aria-hidden="true">🗺️</span><span>오피스 맵</span>
+          </a>
+          <a class="tab" data-view="meeting" href="#meeting" aria-selected="false">
+            <span class="tab-emoji" aria-hidden="true">🗓️</span><span>회의실</span>
+          </a>
+          <a class="tab" data-view="work" href="#work" aria-selected="false">
+            <span class="tab-emoji" aria-hidden="true">🛠️</span><span>작업실</span>
+          </a>
+        </nav>
+
+        <div class="topbar-right">
+          <span class="conn-pill" id="conn-pill" data-state="connecting">
+            <span class="dot" aria-hidden="true"></span>
+            <span id="conn-text">연결 중…</span>
+          </span>
+          <button class="profile-chip" id="profile-btn" type="button" aria-label="내 프로필 편집">
+            <span class="avatar" id="top-avatar" style="--c:#e8743b">ㅍ</span>
+            <span class="profile-chip-text">
+              <strong id="top-name">프로필 설정</strong>
+              <small id="top-status">나를 소개해 주세요</small>
+            </span>
+            <span class="edit-mark" aria-hidden="true">✎</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <div class="banner" id="banner" hidden>
+      <span class="banner-icon" aria-hidden="true">🔧</span>
+      <div class="banner-body">
+        <strong id="banner-title">미리보기 모드로 실행 중이에요</strong>
+        <p id="banner-text">Firebase 설정을 채우면 여러 사람과 실시간으로 함께 쓸 수 있어요.</p>
+      </div>
+      <div class="banner-actions">
+        <button class="btn tiny primary" id="banner-setup" type="button">설정 방법</button>
+        <button class="btn tiny ghost" id="banner-retry" type="button">다시 연결</button>
+      </div>
+    </div>
+
+    <main id="main">
+      <!-- ================= 오피스 맵 ================= -->
+      <section class="view" id="view-map" data-view="map">
+        <div class="hero">
+          <div class="hero-text">
+            <p class="eyebrow">PICKLE OFFICE · 2F</p>
+            <h1>우리들의 작은 합동 비서실</h1>
+            <p class="lede">방을 누르면 내 피클이 그 방으로 걸어가요. 지금 누가 어디에서 무엇을 하고 있는지 한눈에 볼 수 있어요.</p>
+          </div>
+          <div class="hero-stats">
+            <div class="stat">
+              <span class="stat-label">지금 접속 중</span>
+              <span><strong id="stat-online">0</strong><span class="stat-unit">명</span></span>
+            </div>
+            <div class="stat">
+              <span class="stat-label">내가 있는 곳</span>
+              <strong class="stat-room" id="stat-room">로비</strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="floor" aria-label="오피스 평면도">
+          <div class="floor-tag">합동 비서실 · FLOOR PLAN</div>
+          <div class="floor-grid">
+            <article class="zone" data-room="lobby" role="button" tabindex="0" aria-label="로비로 이동">
+              <span class="zone-watermark" aria-hidden="true">🛋️</span>
+              <header class="zone-head">
+                <span class="zone-name"><span aria-hidden="true">🛋️</span> 로비 <em>오피스 맵</em></span>
+                <span class="zone-count"><b data-count="lobby">0</b>명</span>
+              </header>
+              <div class="zone-people" data-people="lobby"></div>
+              <p class="zone-empty" data-empty="lobby">지금은 비어 있어요</p>
+              <span class="zone-here" data-here="lobby" hidden>📍 내 자리</span>
+            </article>
+
+            <article class="zone" data-room="meeting" role="button" tabindex="0" aria-label="회의실로 이동">
+              <span class="zone-watermark" aria-hidden="true">🗓️</span>
+              <header class="zone-head">
+                <span class="zone-name"><span aria-hidden="true">🗓️</span> 회의실 <em>대화 · 메모</em></span>
+                <span class="zone-count"><b data-count="meeting">0</b>명</span>
+              </header>
+              <div class="zone-people" data-people="meeting"></div>
+              <p class="zone-empty" data-empty="meeting">지금은 비어 있어요</p>
+              <span class="zone-here" data-here="meeting" hidden>📍 내 자리</span>
+            </article>
+
+            <article class="zone" data-room="work" role="button" tabindex="0" aria-label="작업실로 이동">
+              <span class="zone-watermark" aria-hidden="true">🛠️</span>
+              <header class="zone-head">
+                <span class="zone-name"><span aria-hidden="true">🛠️</span> 작업실 <em>할 일 · 자료</em></span>
+                <span class="zone-count"><b data-count="work">0</b>명</span>
+              </header>
+              <div class="zone-people" data-people="work"></div>
+              <p class="zone-empty" data-empty="work">지금은 비어 있어요</p>
+              <span class="zone-here" data-here="work" hidden>📍 내 자리</span>
+            </article>
+          </div>
+          <p class="floor-hint">방을 클릭하면 그 방으로 이동해요.</p>
+        </div>
+      </section>
+
+      <!-- ================= 회의실 ================= -->
+      <section class="view hidden" id="view-meeting" data-view="meeting">
+        <div class="room-head">
+          <div class="room-title">
+            <span class="room-emoji" aria-hidden="true">🗓️</span>
+            <div>
+              <h1>회의실</h1>
+              <p>실시간 대화와 공유 메모가 모두에게 바로 동기화돼요.</p>
+            </div>
+          </div>
+          <div class="room-people" id="meeting-people"></div>
+        </div>
+
+        <div class="meeting-grid">
+          <section class="card chat-card" aria-label="회의실 대화">
+            <header class="card-head">
+              <h2>대화</h2>
+              <span class="muted" id="chat-count"></span>
+            </header>
+            <div class="chat-list" id="chat-list" aria-live="polite"></div>
+            <form class="chat-form" id="chat-form">
+              <textarea id="chat-input" rows="1" maxlength="1000" placeholder="메시지를 입력하세요" title="Enter로 전송, Shift+Enter로 줄바꿈" aria-label="메시지 입력"></textarea>
+              <button class="btn primary" type="submit">보내기</button>
+            </form>
+          </section>
+
+          <section class="card notes-card" aria-label="공유 회의 메모">
+            <header class="card-head">
+              <h2>공유 메모 · 안건</h2>
+              <span class="muted" id="notes-meta">아직 메모가 없어요</span>
+            </header>
+            <textarea id="notes-input" placeholder="안건, 결정 사항, 다음 할 일을 함께 적어 두세요." aria-label="공유 메모"></textarea>
+            <div class="notes-foot">
+              <span class="save-state" id="notes-state"></span>
+              <button class="btn ghost small" id="notes-copy" type="button">메모 복사</button>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <!-- ================= 작업실 ================= -->
+      <section class="view hidden" id="view-work" data-view="work">
+        <div class="room-head">
+          <div class="room-title">
+            <span class="room-emoji" aria-hidden="true">🛠️</span>
+            <div>
+              <h1>작업실</h1>
+              <p>할 일을 나누고, 같이 볼 자료 링크를 모아 두는 곳이에요.</p>
+            </div>
+          </div>
+          <div class="room-people" id="work-people"></div>
+        </div>
+
+        <section class="card work-card" aria-label="작업 보드">
+          <header class="card-head">
+            <h2>작업 보드</h2>
+            <span class="muted">카드를 끌어 옮기거나 버튼으로 상태를 바꿔요</span>
+          </header>
+
+          <form class="task-form" id="task-form">
+            <input id="task-title" maxlength="120" placeholder="할 일을 적어 주세요" aria-label="할 일 제목" />
+            <input id="task-assignee" maxlength="20" list="assignee-list" placeholder="담당 (선택)" aria-label="담당자" />
+            <datalist id="assignee-list"></datalist>
+            <select id="task-status" aria-label="상태">
+              <option value="todo">할 일</option>
+              <option value="doing">진행 중</option>
+              <option value="done">완료</option>
+            </select>
+            <button class="btn primary" type="submit">추가</button>
+          </form>
+
+          <div class="board" id="task-board">
+            <section class="task-col" data-status="todo">
+              <header class="task-col-head">
+                <span class="task-col-name"><i class="task-col-dot" aria-hidden="true"></i> 할 일</span>
+                <span class="task-col-count">0</span>
+              </header>
+              <div class="task-list"></div>
+            </section>
+            <section class="task-col" data-status="doing">
+              <header class="task-col-head">
+                <span class="task-col-name"><i class="task-col-dot" aria-hidden="true"></i> 진행 중</span>
+                <span class="task-col-count">0</span>
+              </header>
+              <div class="task-list"></div>
+            </section>
+            <section class="task-col" data-status="done">
+              <header class="task-col-head">
+                <span class="task-col-name"><i class="task-col-dot" aria-hidden="true"></i> 완료</span>
+                <span class="task-col-count">0</span>
+              </header>
+              <div class="task-list"></div>
+            </section>
+          </div>
+        </section>
+
+        <section class="card resources-card" aria-label="공유 자료 링크">
+          <header class="card-head">
+            <h2>자료실 · 링크</h2>
+            <span class="muted">함께 보면 좋은 링크를 모아 둬요</span>
+          </header>
+          <form class="resource-form" id="resource-form">
+            <input id="resource-title" maxlength="80" placeholder="제목 (비우면 주소로 채워요)" aria-label="자료 제목" />
+            <input id="resource-url" type="text" inputmode="url" placeholder="https://example.com" aria-label="자료 주소" />
+            <button class="btn primary" type="submit">올리기</button>
+          </form>
+          <ul class="resource-list" id="resource-list"></ul>
+        </section>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <span>피클 합동 비서실 · 함께 쓰는 작은 오피스</span>
+      <span id="foot-note">미리보기 · 이 브라우저에만 저장됩니다</span>
+    </footer>
+  </div>
+
+  <!-- ================= 프로필 다이얼로그 ================= -->
+  <dialog id="profile-dialog" class="dialog" aria-labelledby="profile-title">
+    <form id="profile-form" novalidate>
+      <header class="dialog-head">
+        <div>
+          <p class="eyebrow">MY PICKLE</p>
+          <h2 id="profile-title">내 프로필 편집</h2>
+          <p class="dialog-sub" id="profile-sub">이름과 캐릭터는 언제든 바꿀 수 있어요.</p>
+        </div>
+        <button class="icon-btn" id="profile-close" type="button" aria-label="닫기">✕</button>
+      </header>
+
+      <div class="dialog-body">
+        <div class="preview-row">
+          <span class="avatar big" id="profile-preview" style="--c:#e8743b">ㅍ</span>
+          <div class="preview-text">
+            <strong id="preview-name">이름 없는 피클</strong>
+            <p id="preview-status">상태 메시지가 여기에 보여요</p>
+          </div>
+        </div>
+
+        <label class="field">
+          <span>이름</span>
+          <input id="profile-name" name="name" maxlength="16" autocomplete="nickname" placeholder="예: 피클, 민지의 피클" />
+        </label>
+
+        <div class="field">
+          <span>캐릭터</span>
+          <div class="icon-grid" id="icon-grid" role="group" aria-label="캐릭터 선택"></div>
+          <input id="profile-icon" maxlength="4" placeholder="직접 입력 (예: ㅍ, 🐣)" aria-label="캐릭터 직접 입력" />
+        </div>
+
+        <div class="field">
+          <span>색상</span>
+          <div class="color-grid" id="color-grid" role="group" aria-label="색상 선택"></div>
+        </div>
+
+        <label class="field">
+          <span>상태 메시지</span>
+          <input id="profile-status" maxlength="40" placeholder="예: 회의 자료 정리 중" />
+        </label>
+      </div>
+
+      <footer class="dialog-foot">
+        <button class="btn ghost" id="profile-cancel" type="button">취소</button>
+        <button class="btn primary" type="submit">저장하기</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <!-- ================= 설정 안내 다이얼로그 ================= -->
+  <dialog id="setup-dialog" class="dialog" aria-labelledby="setup-title">
+    <header class="dialog-head">
+      <div>
+        <p class="eyebrow">SETUP</p>
+        <h2 id="setup-title">Firebase 연결 방법</h2>
+        <p class="dialog-sub">한 번만 설정하면 모든 참가자가 같은 데이터를 실시간으로 봐요.</p>
+      </div>
+      <button class="icon-btn" id="setup-close" type="button" aria-label="닫기">✕</button>
+    </header>
+
+    <div class="dialog-body">
+      <ol class="setup-steps">
+        <li>
+          <strong>Firebase 프로젝트 만들기</strong>
+          <p>console.firebase.google.com에서 새 프로젝트를 만들고 <b>Realtime Database</b>를 추가해요. 위치는 asia-southeast1(서울과 가까운 싱가포르)을 권장해요.</p>
+        </li>
+        <li>
+          <strong>웹 앱 등록</strong>
+          <p>프로젝트 설정 → 내 앱 → 웹 앱을 추가하면 SDK 설정값이 나와요.</p>
+        </li>
+        <li>
+          <strong>설정값 붙여넣기</strong>
+          <p><code>firebase-config.js</code>의 빈칸을 그 값으로 채워 주세요. apiKey, databaseURL, projectId는 꼭 필요해요.</p>
+        </li>
+        <li>
+          <strong>데이터베이스 규칙 열기</strong>
+          <p>Realtime Database → 규칙에서 아래 예시를 붙여 넣어요. 주소를 아는 사람은 누구나 읽고 쓸 수 있으니 링크는 가까운 사람에게만 공유해 주세요.</p>
+        </li>
+      </ol>
+
+      <pre class="code-block"><code>{
+  "rules": {
+    ".read": true,
+    ".write": true
+  }
+}</code></pre>
+
+      <p class="dialog-note">설정을 저장한 뒤 이 페이지를 새로 고치면 실시간 연결로 바뀌어요.</p>
+    </div>
+
+    <footer class="dialog-foot">
+      <button class="btn primary" id="setup-ok" type="button">알겠어요</button>
+    </footer>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="firebase-config.js"></script>
+  <script src="app.js" defer></script>
+</body>
+</html>
