@@ -1907,6 +1907,7 @@
       },
       onArrive: function (room) {
         renderMap();
+        syncPresence().catch(function (err) { console.warn('[pickle-office] presence', err); });
         /* 회의실·작업실은 도착 안내 카드가 대신 알려 줘요. */
         if (room === 'lobby') toast('로비에 도착했어요');
       },
