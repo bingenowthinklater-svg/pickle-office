@@ -1886,6 +1886,32 @@ ul {
   }
 }
 
+@media (max-width: 640px) {
+  .office-char .oc-status {
+    display: none;
+  }
+  .office-char .oc-name {
+    font-size: 9px;
+    gap: 2px;
+    padding: 0 4px 0 0;
+  }
+  .oc-avatar {
+    width: 11px;
+    height: 11px;
+    font-size: 7px;
+  }
+  .oc-label {
+    max-width: 58px;
+  }
+  .room-hit-count {
+    font-size: 8px;
+    padding: 0 5px;
+  }
+  .room-hit-count b {
+    font-size: 9.5px;
+  }
+}
+
 @media (max-width: 560px) {
   body {
     font-size: 14.5px;

@@ -1076,6 +1076,8 @@
       state.ctaRoom = null;
       hideCta();
       fire('onMove', roomKey);
+    } else {
+      renderCounts();
     }
     return true;
   }
@@ -1089,6 +1091,8 @@
       state.moving = false;
       fire('onArrive', ch.room);
       if (ch.room !== 'lobby') showCta(ch.room);
+    } else {
+      renderCounts();
     }
   }
 
@@ -1201,9 +1205,9 @@
       }
 
       var reported = ROOMS[person.room] ? person.room : 'lobby';
-      if (!ch.me && reported !== ch.reportedRoom && reported !== ch.targetRoom) {
+      if (!ch.me && !ch.demo && reported !== ch.reportedRoom && reported !== ch.targetRoom) {
         startWalk(ch, reported);
-      } else if (!ch.me) {
+      } else if (!ch.me && !ch.demo) {
         ch.reportedRoom = reported;
       }
 

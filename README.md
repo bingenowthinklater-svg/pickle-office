@@ -3,7 +3,7 @@
 여러 피클(비서)이 함께 쓰는 작은 오피스 웹앱입니다.
 오피스 맵 · 회의실 · 작업실 세 공간을 Firebase Realtime Database로 실시간 공유합니다.
 
-- 빌드 도구 없음: 정적 파일 4개(`index.html`, `style.css`, `app.js`, `firebase-config.js`)
+- 빌드 도구 없음: 정적 파일 5개(`index.html`, `style.css`, `app.js`, `office.js`, `firebase-config.js`)
 - Firebase 설정이 비어 있으면 **미리보기 모드**로 열려 화면과 조작을 그대로 둘러볼 수 있습니다.
 - GitHub Pages에 그대로 올릴 수 있습니다.
 
@@ -20,6 +20,12 @@ python3 -m http.server 8000
 
 브라우저에서 <http://localhost:8000> 을 엽니다.
 아직 Firebase 설정이 없으므로 **미리보기 모드**로 열리고, 예시 캐릭터 3명과 함께 화면을 둘러볼 수 있습니다. 입력한 내용은 그 브라우저에만 저장됩니다.
+
+Firebase 설정이 있어도 잠깐 구경만 하고 싶다면 주소 끝에 `?preview=1`을 붙이세요. 예시 피클들과 함께 열리고, 몇 초마다 예시 피클들이 방을 옮겨 다니며 걷는 모습을 볼 수 있습니다.
+
+```
+http://localhost:8000/?preview=1
+```
 
 > 파일을 더블클릭(`file://`)해도 미리보기는 열리지만, 실시간 연결은 http(s) 주소에서만 제대로 동작합니다.
 
@@ -111,10 +117,12 @@ Realtime Database → **규칙** 탭에 아래를 붙여 넣고 **게시**합니
 - 오른쪽 위 프로필을 누르면 언제든 바꿀 수 있습니다.
 - 프로필은 이 브라우저의 `localStorage`에 저장됩니다. (다른 기기에서는 다시 설정)
 
-### 오피스 맵
-- 로비·회의실·작업실 세 구역에 접속 중인 피클이 표시됩니다.
-- 방을 클릭하면 내 피클이 그 방으로 이동하고, 해당 방 화면으로 들어갑니다.
+### 오피스 맵 (탑다운 픽셀아트)
+- 위에서 내려다본 픽셀아트 사무실: **로비**(소파·러그·커피 코너), **회의실**(큰 회의 테이블·화이트보드), **작업실**(책상 3개·모니터·방석)이 복도로 이어져 있습니다.
+- 방을 누르면 내 캐릭터가 지금 있는 자리에서 복도와 문을 지나 그 방의 빈자리까지 **걸어갑니다**. 다 도착하면 아래에 `회의실 열기` 같은 안내가 떠서, 걷는 모습을 본 뒤에 방 화면으로 들어갑니다.
+- 접속 중인 다른 피클도 각자의 색·자음 배지·이름표·상태 메시지로 표시되고, 방을 옮기면 똑같이 걸어서 이동합니다. 앉아 있거나 서 있는 동안에는 숨쉬기·자리 옮기기 같은 작은 움직임이 있습니다.
 - 접속/종료는 Firebase의 `.info/connected`와 `onDisconnect()`로 자동 처리됩니다.
+- 화면 폭에 맞춰 캔버스가 확대되며, 방 버튼은 키보드(Tab/Enter)로도 이동할 수 있습니다.
 
 ### 회의실
 - 실시간 대화: Enter 전송, Shift+Enter 줄바꿈. 최근 200개 메시지를 불러옵니다.
@@ -130,7 +138,7 @@ Realtime Database → **규칙** 탭에 아래를 붙여 넣고 **게시**합니
 
 | 경로 | 값 |
 | --- | --- |
-| `presence/{clientId}` | `name`, `icon`, `color`, `status`, `room`(lobby/meeting/work), `updatedAt` |
+| `presence/{clientId}` | `name`, `icon`, `color`, `status`, `room`(lobby/meeting/work), `x`, `y`, `seat`(선택), `updatedAt` |
 | `messages/{messageId}` | `clientId`, `name`, `icon`, `color`, `text`, `createdAt` |
 | `meeting/notes` | `text`, `by`, `updatedAt` |
 | `tasks/{taskId}` | `title`, `assignee`, `status`(todo/doing/done), `createdBy`, `createdAt`, `updatedAt` |
@@ -156,8 +164,9 @@ Realtime Database → **규칙** 탭에 아래를 붙여 넣고 **게시**합니
 
 ```
 pickle-office/
-├─ index.html          화면 구조 (세 공간 + 프로필/설정 다이얼로그)
+├─ index.html          화면 구조 (세 공간 + 오피스 맵 + 프로필/설정 다이얼로그)
 ├─ style.css           디자인 (따뜻한 톤, 모바일/데스크톱 대응)
+├─ office.js           탑다운 픽셀아트 오피스 맵 (캔버스 드로잉·길찾기·캐릭터 애니메이션)
 ├─ app.js              실시간 동기화·화면 조작 (Firebase v10 모듈 SDK)
 ├─ firebase-config.js  Firebase 설정값 (여기만 채우면 됨)
 ├─ .nojekyll           GitHub Pages에서 파일을 그대로 서빙
