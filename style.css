@@ -1891,17 +1891,17 @@ ul {
     display: none;
   }
   .office-char .oc-name {
-    font-size: 9px;
+    font-size: 10px;
     gap: 2px;
-    padding: 0 4px 0 0;
+    padding: 0 5px 0 0;
   }
   .oc-avatar {
-    width: 11px;
-    height: 11px;
-    font-size: 7px;
+    width: 12px;
+    height: 12px;
+    font-size: 7.5px;
   }
   .oc-label {
-    max-width: 58px;
+    max-width: 66px;
   }
   .room-hit-count {
     font-size: 8px;
