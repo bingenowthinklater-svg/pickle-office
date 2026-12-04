@@ -944,6 +944,7 @@
     lastTime: 0,
     now: 0,
     size: { w: 320, h: 200 },
+    obstacles: [],
     chars: {},
     order: [],
     meId: null,
@@ -1263,18 +1264,70 @@
     var rect = state.stage.getBoundingClientRect();
     state.size.w = rect.width || 320;
     state.size.h = rect.height || 200;
+    /* 방 이름표 위치는 자주 바뀌지 않으니 여기서 한 번만 재어 둡니다. */
+    state.obstacles = [];
+    state.hits.forEach(function (hit) {
+      Array.prototype.forEach.call(hit.children, function (child) {
+        var box = child.getBoundingClientRect();
+        if (!box.width) return;
+        state.obstacles.push({
+          x: box.left - rect.left + 1,
+          y: box.top - rect.top + 1,
+          w: box.width - 2,
+          h: box.height - 2
+        });
+      });
+    });
   }
 
   function positionLabels() {
+    if (!state.stage) return;
     var sx = state.size.w / W;
     var sy = state.size.h / H;
+
+    /* 방 이름표는 장애물로 두고 캐릭터 이름표가 겹치지 않게 위로 밀어 줍니다. */
+    var boxes = state.obstacles.slice();
+
+    var items = [];
     Object.keys(state.chars).forEach(function (id) {
       var ch = state.chars[id];
       if (!ch.label) return;
-      var tx = ch.px * sx;
-      var ty = (ch.py - 16) * sy;
-      ch.label.style.transform = 'translate(-50%, -100%) translate(' +
-        tx.toFixed(1) + 'px, ' + ty.toFixed(1) + 'px)';
+      items.push({
+        ch: ch,
+        el: ch.label,
+        x: ch.px * sx,
+        y: (ch.py - 16) * sy,
+        w: ch.label.offsetWidth || 60,
+        h: ch.label.offsetHeight || 16
+      });
+    });
+
+    items.sort(function (a, b) { return (b.ch.me ? 1 : 0) - (a.ch.me ? 1 : 0); });
+
+    items.forEach(function (item) {
+      var shift = 0;
+      for (var guard = 0; guard < 4; guard++) {
+        var box = {
+          x: item.x - item.w / 2,
+          y: item.y - item.h - shift,
+          w: item.w,
+          h: item.h
+        };
+        var collides = boxes.some(function (b) {
+          return !(box.x + box.w < b.x || b.x + b.w < box.x ||
+            box.y + box.h < b.y || b.y + b.h < box.y);
+        });
+        if (!collides) break;
+        shift += item.h + 2;
+      }
+      item.el.style.transform = 'translate(-50%, -100%) translate(' +
+        item.x.toFixed(1) + 'px, ' + (item.y - shift).toFixed(1) + 'px)';
+      boxes.push({
+        x: item.x - item.w / 2,
+        y: item.y - item.h - shift,
+        w: item.w,
+        h: item.h
+      });
     });
   }
 
