@@ -26,7 +26,7 @@
   };
   var ROOM_KEYS = ['lobby', 'meeting', 'work'];
 
-  var SPEED = 72;          // 논리 픽셀 / 초
+  var SPEED = 92;          // 논리 픽셀 / 초
   var WALK_TICK = 0.6;     // 걷기 애니메이션 기준
 
   /* 자리(발 위치)와 그 자리로 이어지는 통로 노드 */
@@ -687,13 +687,8 @@
     /* 독서 자리 */
     drawArmchair(g, 94, 146, 18, 16, '#c98562', '#a4613f', '#e3a684', 'right');
     drawRoundTable(g, 114, 150);
-    fill(g, 118, 168, 8, 5, '#b9714f');
-    fill(g, 119, 168, 6, 2, '#d68c62');
-    fill(g, 121, 160, 2, 8, '#6f9c5c');
-    fill(g, 119, 158, 2, 3, '#8dba72');
+    drawPlant(g, 116, 166);
     drawMat(g, 118, 92, 12, 18);
-    /* 복도로 나가는 문 옆 화분 */
-    drawPlant(g, 34, 168);
 
     /* ---- 회의실 가구 ---- */
     drawWhiteboard(g, 212, 7, 52);
@@ -731,9 +726,9 @@
     drawPlant(g, 296, 82);
 
     /* ---- 작업실 가구 ---- */
-    rrect(g, 194, 136, 108, 46, 5, '#7f9a9c');
-    rrect(g, 195, 137, 106, 44, 5, '#a8c0c2');
-    frame(g, 199, 141, 98, 36, 1, '#c3d7d8');
+    rrect(g, 204, 142, 88, 34, 5, '#93a08f');
+    rrect(g, 205, 143, 86, 32, 5, '#c4cdb9');
+    frame(g, 209, 147, 78, 24, 1, '#dde4d6');
     drawCorkboard(g, 212, 97, 42);
     drawDesk(g, 196, 104);
     drawDesk(g, 234, 104);

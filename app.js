@@ -1899,7 +1899,8 @@
       },
       onArrive: function (room) {
         renderMap();
-        if (ROOMS[room]) toast(ROOMS[room].label + '에 도착했어요');
+        /* 회의실·작업실은 도착 안내 카드가 대신 알려 줘요. */
+        if (room === 'lobby') toast('로비에 도착했어요');
       },
       onEnter: function (room) {
         var view = ROOM_VIEW[room];
@@ -1927,6 +1928,12 @@
 
     if (!state.profile.name) {
       openProfileDialog(true);
+    }
+
+    /* ?preview=1 로 열면 Firebase 없이 예시 피클들과 함께 구경할 수 있어요. */
+    if (/(\?|&)preview=1/.test(location.search)) {
+      startPreview('주소에 preview=1이 붙어 있어 예시 피클들과 함께 둘러보는 중이에요. 예시 피클들은 조금씩 자리를 옮겨 다녀요.');
+      return;
     }
 
     if (!isConfigured(window.firebaseConfig)) {
