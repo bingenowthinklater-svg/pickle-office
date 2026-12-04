@@ -85,43 +85,40 @@
           </div>
         </div>
 
-        <div class="floor" aria-label="오피스 평면도">
-          <div class="floor-tag">합동 비서실 · FLOOR PLAN</div>
-          <div class="floor-grid">
-            <article class="zone" data-room="lobby" role="button" tabindex="0" aria-label="로비로 이동">
-              <span class="zone-watermark" aria-hidden="true">🛋️</span>
-              <header class="zone-head">
-                <span class="zone-name"><span aria-hidden="true">🛋️</span> 로비 <em>오피스 맵</em></span>
-                <span class="zone-count"><b data-count="lobby">0</b>명</span>
-              </header>
-              <div class="zone-people" data-people="lobby"></div>
-              <p class="zone-empty" data-empty="lobby">지금은 비어 있어요</p>
-              <span class="zone-here" data-here="lobby" hidden>📍 내 자리</span>
-            </article>
-
-            <article class="zone" data-room="meeting" role="button" tabindex="0" aria-label="회의실로 이동">
-              <span class="zone-watermark" aria-hidden="true">🗓️</span>
-              <header class="zone-head">
-                <span class="zone-name"><span aria-hidden="true">🗓️</span> 회의실 <em>대화 · 메모</em></span>
-                <span class="zone-count"><b data-count="meeting">0</b>명</span>
-              </header>
-              <div class="zone-people" data-people="meeting"></div>
-              <p class="zone-empty" data-empty="meeting">지금은 비어 있어요</p>
-              <span class="zone-here" data-here="meeting" hidden>📍 내 자리</span>
-            </article>
-
-            <article class="zone" data-room="work" role="button" tabindex="0" aria-label="작업실로 이동">
-              <span class="zone-watermark" aria-hidden="true">🛠️</span>
-              <header class="zone-head">
-                <span class="zone-name"><span aria-hidden="true">🛠️</span> 작업실 <em>할 일 · 자료</em></span>
-                <span class="zone-count"><b data-count="work">0</b>명</span>
-              </header>
-              <div class="zone-people" data-people="work"></div>
-              <p class="zone-empty" data-empty="work">지금은 비어 있어요</p>
-              <span class="zone-here" data-here="work" hidden>📍 내 자리</span>
-            </article>
+        <div class="office" aria-label="오피스 평면도">
+          <div class="office-bar">
+            <span class="office-tag">PICKLE OFFICE · 2F</span>
+            <span class="office-hint"><span aria-hidden="true">👆</span> 방을 누르면 내 피클이 통로를 지나 걸어가요</span>
           </div>
-          <p class="floor-hint">방을 클릭하면 그 방으로 이동해요.</p>
+
+          <div class="office-stage" id="office-stage">
+            <canvas id="office-canvas" width="320" height="200" aria-hidden="true"></canvas>
+
+            <div class="office-hits">
+              <button class="room-hit" type="button" data-room="lobby">
+                <span class="room-hit-name"><span aria-hidden="true">🛋️</span> 로비</span>
+                <span class="room-hit-count"><b data-count="lobby">0</b><span>명</span></span>
+              </button>
+              <button class="room-hit" type="button" data-room="meeting">
+                <span class="room-hit-name"><span aria-hidden="true">🗓️</span> 회의실</span>
+                <span class="room-hit-count"><b data-count="meeting">0</b><span>명</span></span>
+              </button>
+              <button class="room-hit" type="button" data-room="work">
+                <span class="room-hit-name"><span aria-hidden="true">🛠️</span> 작업실</span>
+                <span class="room-hit-count"><b data-count="work">0</b><span>명</span></span>
+              </button>
+            </div>
+
+            <div class="office-chars" id="office-chars" aria-hidden="true"></div>
+            <div class="office-cta" id="office-cta" hidden></div>
+          </div>
+
+          <p class="office-legend">
+            <span><i aria-hidden="true">🛋️</i> 로비 · 소파에서 쉬는 곳</span>
+            <span><i aria-hidden="true">🗓️</i> 회의실 · 대화와 공유 메모</span>
+            <span><i aria-hidden="true">🛠️</i> 작업실 · 할 일과 자료</span>
+          </p>
+          <p class="sr-only" id="office-summary" aria-live="polite"></p>
         </div>
       </section>
 
@@ -341,6 +338,7 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="firebase-config.js"></script>
+  <script src="office.js" defer></script>
   <script src="app.js" defer></script>
 </body>
 </html>

@@ -795,14 +795,22 @@
 
   function presencePayload() {
     var profile = state.profile;
-    return {
+    var office = window.PickleOffice;
+    var pos = office && office.position ? office.position() : null;
+    var payload = {
       name: profile.name || '새 피클',
       icon: safeIcon(profile.icon),
       color: safeColor(profile.color),
       status: profile.status || (profile.name ? '' : '프로필을 설정해 주세요'),
-      room: VIEW_ROOM[state.view] || 'lobby',
+      room: pos && ROOMS[pos.room] ? pos.room : (VIEW_ROOM[state.view] || 'lobby'),
       updatedAt: Date.now()
     };
+    if (pos) {
+      payload.x = Math.round(pos.x);
+      payload.y = Math.round(pos.y);
+      if (pos.seat != null) payload.seat = pos.seat;
+    }
+    return payload;
   }
 
   function syncPresence() {
@@ -935,6 +943,7 @@
     var backend = createLocalBackend();
     backend.seed();
     state.backend = backend;
+    if (window.PickleOffice) window.PickleOffice.setPreview(true);
 
     wireBackend();
     backend.join(state.clientId, presencePayload()).catch(function () {});
@@ -961,6 +970,7 @@
     state.backend = backend;
     state.mode = 'firebase';
     state.errorShown = false;
+    if (window.PickleOffice) window.PickleOffice.setPreview(false);
 
     wireBackend();
     startHeartbeat();
@@ -1042,21 +1052,8 @@
     return list;
   }
 
-  function personChipHTML(person) {
-    var classes = ['person'];
-    if (person.me) classes.push('is-me');
-    if (person.demo) classes.push('is-demo');
-    var tags = '';
-    if (person.me) tags += '<em class="tag me">나</em>';
-    if (person.demo) tags += '<em class="tag demo">예시</em>';
-    var status = person.status ? '<span class="person-status">' + esc(person.status) + '</span>' : '';
-    return '<div class="' + classes.join(' ') + '">' +
-      '<span class="avatar" style="--c:' + safeColor(person.color) + '">' + esc(person.icon) + '</span>' +
-      '<span class="person-text">' +
-        '<span class="person-name">' + esc(person.name) + tags + '</span>' +
-        status +
-      '</span>' +
-    '</div>';
+  function officeApi() {
+    return window.PickleOffice || null;
   }
 
   function renderMap() {
@@ -1064,28 +1061,31 @@
     var online = $('#stat-online');
     if (online) online.textContent = String(people.length);
 
-    var myRoom = VIEW_ROOM[state.view] || 'lobby';
+    var office = officeApi();
+    if (office) {
+      office.setPeople(people, state.clientId);
+      office.setProfile(state.profile);
+    }
+
+    var myRoom = (office && office.room()) || 'lobby';
+    if (!ROOMS[myRoom]) myRoom = 'lobby';
     var roomNode = $('#stat-room');
     if (roomNode) roomNode.textContent = ROOMS[myRoom].label;
 
     ROOM_KEYS.forEach(function (roomKey) {
-      var roomPeople = people.filter(function (person) { return person.room === roomKey; });
-
-      var container = document.querySelector('[data-people="' + roomKey + '"]');
-      if (container) container.innerHTML = roomPeople.map(personChipHTML).join('');
-
-      var count = document.querySelector('[data-count="' + roomKey + '"]');
-      if (count) count.textContent = String(roomPeople.length);
-
-      var empty = document.querySelector('[data-empty="' + roomKey + '"]');
-      if (empty) empty.hidden = roomPeople.length > 0;
-
-      var here = document.querySelector('[data-here="' + roomKey + '"]');
-      if (here) here.hidden = roomKey !== myRoom;
-
-      var zone = document.querySelector('.zone[data-room="' + roomKey + '"]');
-      if (zone) zone.classList.toggle('is-current', roomKey === myRoom);
+      var count = people.filter(function (person) { return person.room === roomKey; }).length;
+      var countNode = document.querySelector('[data-count="' + roomKey + '"]');
+      if (countNode) countNode.textContent = String(count);
     });
+
+    var summary = $('#office-summary');
+    if (summary) {
+      summary.textContent = people.length
+        ? '오피스 평면도. ' + people.map(function (person) {
+          return person.name + ' ' + ROOMS[person.room].label;
+        }).join(', ')
+        : '오피스 평면도. 지금은 아무도 없어요.';
+    }
   }
 
   function renderRoomPeople() {
@@ -1303,6 +1303,14 @@
         history.replaceState(null, '', '#' + view);
       } catch (err) {
         location.hash = view;
+      }
+    }
+
+    var office = officeApi();
+    if (office) {
+      office.setActive(view === 'map');
+      if ((view === 'meeting' || view === 'work') && office.room() !== view) {
+        office.goTo(view);
       }
     }
 
@@ -1690,26 +1698,16 @@
       });
     }
 
-    /* 오피스 맵 방 이동 */
-    $$('.zone').forEach(function (zone) {
-      var go = function () {
-        var room = zone.getAttribute('data-room');
-        var view = ROOM_VIEW[room] || 'map';
-        if (view === state.view) {
-          toast('지금 ' + ROOMS[room].label + '에 있어요');
-          return;
-        }
-        location.hash = view;
-        toast(ROOMS[room].label + '으로 이동했어요');
-      };
-      zone.addEventListener('click', go);
-      zone.addEventListener('keydown', function (event) {
-        if (event.key === 'Enter' || event.key === ' ') {
-          event.preventDefault();
-          go();
-        }
+    /* 오피스 맵 방 이동은 office.js 가 맡아요. 캐릭터가 걸어간 뒤 안내를 보여 줍니다. */
+    if (!window.PickleOffice) {
+      $$('.room-hit').forEach(function (hit) {
+        hit.addEventListener('click', function () {
+          var room = hit.getAttribute('data-room');
+          var view = ROOM_VIEW[room];
+          if (view) location.hash = view;
+        });
       });
-    });
+    }
 
     window.addEventListener('hashchange', function () {
       var view = viewFromHash();
@@ -1880,6 +1878,42 @@
   }
 
   /* =====================================================================
+     13-1. 오피스 맵 연결
+     ===================================================================== */
+
+  function initOffice() {
+    var canvas = $('#office-canvas');
+    if (!window.PickleOffice || !canvas) return;
+
+    window.PickleOffice.init({
+      canvas: canvas,
+      stage: $('#office-stage'),
+      charsEl: $('#office-chars'),
+      ctaEl: $('#office-cta'),
+      hits: $$('.room-hit'),
+      preview: state.mode === 'preview',
+      onMove: function () {
+        renderMap();
+        renderRoomPeople();
+        syncPresence().catch(function (err) { console.warn('[pickle-office] presence', err); });
+      },
+      onArrive: function (room) {
+        renderMap();
+        if (ROOMS[room]) toast(ROOMS[room].label + '에 도착했어요');
+      },
+      onEnter: function (room) {
+        var view = ROOM_VIEW[room];
+        if (!view) return;
+        if (location.hash === '#' + view) setView(view, false);
+        else location.hash = view;
+      },
+      onSameRoom: function (room) {
+        toast('지금 ' + ROOMS[room].label + '에 있어요');
+      }
+    });
+  }
+
+  /* =====================================================================
      14. 시작
      ===================================================================== */
 
@@ -1887,6 +1921,7 @@
     buildIconGrid();
     buildColorGrid();
     bindEvents();
+    initOffice();
     setView(state.view, true);
     renderAll();
 
