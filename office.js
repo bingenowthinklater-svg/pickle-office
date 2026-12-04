@@ -746,7 +746,7 @@
     rrect(g, 204, 142, 88, 34, 5, '#93a08f');
     rrect(g, 205, 143, 86, 32, 5, '#c4cdb9');
     frame(g, 209, 147, 78, 24, 1, '#dde4d6');
-    drawCorkboard(g, 212, 97, 42);
+    drawCorkboard(g, 254, 97, 40);
     drawDesk(g, 196, 104);
     drawDesk(g, 234, 104);
     drawDesk(g, 272, 104);
@@ -789,6 +789,7 @@
     fill(g, 137, 97, 6, 20, '#b98a5c');
     fill(g, 138, 99, 4, 6, '#e6ded2');
     fill(g, 138, 108, 4, 5, '#dcc199');
+    drawPlant(g, 170, 108);
     /* 바닥 조명 */
     fill(g, 152, 53, 16, 4, 'rgba(255,238,196,0.20)');
     fill(g, 146, 98, 28, 6, 'rgba(255,238,196,0.16)');
@@ -1326,6 +1327,13 @@
     items.sort(function (a, b) { return (b.ch.me ? 1 : 0) - (a.ch.me ? 1 : 0); });
 
     items.forEach(function (item) {
+      function overlaps(box) {
+        return boxes.some(function (b) {
+          return !(box.x + box.w < b.x || b.x + b.w < box.x ||
+            box.y + box.h < b.y || b.y + b.h < box.y);
+        });
+      }
+
       var shift = 0;
       for (var guard = 0; guard < 4; guard++) {
         var box = {
@@ -1334,21 +1342,31 @@
           w: item.w,
           h: item.h
         };
-        var collides = boxes.some(function (b) {
-          return !(box.x + box.w < b.x || b.x + b.w < box.x ||
-            box.y + box.h < b.y || b.y + b.h < box.y);
-        });
-        if (!collides) break;
+        if (!overlaps(box)) break;
         shift += item.h + 2;
       }
-      item.el.style.transform = 'translate(-50%, -100%) translate(' +
-        item.x.toFixed(1) + 'px, ' + (item.y - shift).toFixed(1) + 'px)';
-      boxes.push({
-        x: item.x - item.w / 2,
-        y: item.y - item.h - shift,
-        w: item.w,
-        h: item.h
-      });
+
+      /* 머리 위가 막혀 있으면 발밑에 붙여 봅니다. */
+      var below = null;
+      if (shift > 0) {
+        var belowBox = { x: item.x - item.w / 2, y: item.y + 2, w: item.w, h: item.h };
+        if (!overlaps(belowBox)) below = belowBox;
+      }
+
+      if (below) {
+        item.el.style.transform = 'translate(-50%, 0) translate(' +
+          item.x.toFixed(1) + 'px, ' + (item.y + 2).toFixed(1) + 'px)';
+        boxes.push(below);
+      } else {
+        item.el.style.transform = 'translate(-50%, -100%) translate(' +
+          item.x.toFixed(1) + 'px, ' + (item.y - shift).toFixed(1) + 'px)';
+        boxes.push({
+          x: item.x - item.w / 2,
+          y: item.y - item.h - shift,
+          w: item.w,
+          h: item.h
+        });
+      }
     });
   }
 
