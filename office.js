@@ -142,7 +142,7 @@
     woodJoint: 'rgba(179,144,104,0.32)',
     tileA: '#f4ecde',
     tileB: '#eae0cf',
-    tileLine: '#d7c9b0',
+    tileLine: '#ded3c0',
     green: '#c6d5bd',
     greenDark: '#aac0a2',
     greenLight: '#d8e4d1',
@@ -370,14 +370,14 @@
     fill(g, r.x, r.y, r.w, r.h, base);
     for (var y = r.y + 3; y < r.y + r.h - 2; y += 3) {
       for (var x = r.x + 3; x < r.x + r.w - 2; x += 3) {
-        if ((x * 7 + y * 11) % 19 === 0) fill(g, x, y, 1, 1, light);
+        if ((x * 7 + y * 11) % 31 === 0) fill(g, x, y, 1, 1, light);
       }
     }
     frame(g, r.x, r.y, r.w, r.h, 2, dark);
     fill(g, r.x + 2, r.y + 2, r.w - 4, r.h - 4, base);
     for (var y2 = r.y + 2; y2 < r.y + r.h - 2; y2 += 3) {
       for (var x2 = r.x + 2; x2 < r.x + r.w - 2; x2 += 3) {
-        if ((x2 * 7 + y2 * 11) % 19 === 0) fill(g, x2, y2, 1, 1, light);
+        if ((x2 * 7 + y2 * 11) % 31 === 0) fill(g, x2, y2, 1, 1, light);
       }
     }
   }
@@ -444,19 +444,19 @@
     fill(g, x, y, w, h, cDark);
     fill(g, x + 1, y + 1, w - 2, h - 2, c);
     if (facing === 'right') {
-      fill(g, x, y, 4, h, cDark);
-      fill(g, x + 1, y + 1, 3, h - 2, shade(c, 0.2));
-      fill(g, x + 5, y + 2, w - 7, h - 4, cLight);
-      fill(g, x + 4, y, 2, 2, cDark);
-      fill(g, x + 4, y + h - 2, 2, 2, cDark);
-      fill(g, x + 5, y + 3, w - 9, 1, shade(cLight, 0.3));
+      fill(g, x + 1, y + 1, 5, h - 2, shade(c, 0.12));
+      fill(g, x + 1, y + 1, 1, h - 2, shade(c, 0.32));
+      fill(g, x + 6, y + 1, w - 7, 3, cDark);
+      fill(g, x + 6, y + h - 4, w - 7, 3, cDark);
+      fill(g, x + 6, y + 4, w - 7, h - 8, cLight);
+      fill(g, x + 7, y + 4, w - 9, 1, shade(cLight, 0.4));
     } else {
-      fill(g, x + w - 4, y, 4, h, cDark);
-      fill(g, x + w - 4, y + 1, 3, h - 2, shade(c, 0.2));
-      fill(g, x + 2, y + 2, w - 7, h - 4, cLight);
-      fill(g, x + w - 6, y, 2, 2, cDark);
-      fill(g, x + w - 6, y + h - 2, 2, 2, cDark);
-      fill(g, x + 4, y + 3, w - 9, 1, shade(cLight, 0.3));
+      fill(g, x + w - 6, y + 1, 5, h - 2, shade(c, 0.12));
+      fill(g, x + w - 2, y + 1, 1, h - 2, shade(c, 0.32));
+      fill(g, x + 1, y + 1, w - 7, 3, cDark);
+      fill(g, x + 1, y + h - 4, w - 7, 3, cDark);
+      fill(g, x + 1, y + 4, w - 7, h - 8, cLight);
+      fill(g, x + 2, y + 4, w - 9, 1, shade(cLight, 0.4));
     }
   }
 
@@ -476,31 +476,31 @@
   }
 
   function drawRug(g, x, y, w, h) {
-    rrect(g, x, y, w, h, 6, '#c17f57');
-    rrect(g, x + 1, y + 1, w - 2, h - 2, 6, '#e6b28b');
-    frame(g, x + 4, y + 4, w - 8, h - 8, 2, '#f3d4b6');
-    frame(g, x + 8, y + 8, w - 16, h - 16, 1, '#cf9268');
+    rrect(g, x, y, w, h, 6, '#c98c64');
+    rrect(g, x + 1, y + 1, w - 2, h - 2, 6, '#eec9a6');
+    frame(g, x + 4, y + 4, w - 8, h - 8, 2, '#f8e2cb');
+    frame(g, x + 8, y + 8, w - 16, h - 16, 1, '#d79b73');
     /* 가운데 다이아몬드 무늬 */
     var cx = x + Math.floor(w / 2);
     var cy = y + Math.floor(h / 2);
-    for (var i = -4; i <= 4; i++) {
-      var half = 4 - Math.abs(i);
-      fill(g, cx - half, cy + i, half * 2 + 1, 1, '#f3d4b6');
+    for (var i = -5; i <= 5; i++) {
+      var half = 5 - Math.abs(i);
+      fill(g, cx - half, cy + i, half * 2 + 1, 1, '#d79b73');
     }
-    for (var j = -2; j <= 2; j++) {
-      var inner = 2 - Math.abs(j);
-      fill(g, cx - inner, cy + j, inner * 2 + 1, 1, '#e6b28b');
+    for (var j = -3; j <= 3; j++) {
+      var inner = 3 - Math.abs(j);
+      fill(g, cx - inner, cy + j, inner * 2 + 1, 1, '#eec9a6');
     }
     /* 모서리 점 */
     [[x + 6, y + 6], [x + w - 7, y + 6], [x + 6, y + h - 7], [x + w - 7, y + h - 7]].forEach(function (p) {
-      fill(g, p[0], p[1], 1, 1, '#f3d4b6');
-      fill(g, p[0] - 1, p[1], 1, 1, '#cf9268');
-      fill(g, p[0] + 1, p[1], 1, 1, '#cf9268');
+      fill(g, p[0], p[1], 1, 1, '#f8e2cb');
+      fill(g, p[0] - 1, p[1], 1, 1, '#d79b73');
+      fill(g, p[0] + 1, p[1], 1, 1, '#d79b73');
     });
     /* 가장자리 술 */
     for (var s = x + 5; s < x + w - 4; s += 4) {
-      fill(g, s, y - 1, 1, 1, '#d99e78');
-      fill(g, s, y + h, 1, 1, '#d99e78');
+      fill(g, s, y - 1, 1, 1, '#dcae88');
+      fill(g, s, y + h, 1, 1, '#dcae88');
     }
   }
 
@@ -588,18 +588,25 @@
   function drawCounter(g, x, y, w, h) {
     fill(g, x, y, w, h, '#8a5f3b');
     fill(g, x + 1, y + 1, w - 2, h - 2, '#c49a6c');
-    fill(g, x + 1, y + 1, w - 2, 3, '#e0bb92');
+    fill(g, x + 1, y + 1, w - 2, 4, '#e6c39a');
+    fill(g, x + 1, y + 4, w - 2, 1, '#a97c52');
     /* 커피 머신 */
-    fill(g, x + 3, y + 5, 8, 8, '#4a5563');
-    fill(g, x + 4, y + 6, 6, 3, '#8fa6b8');
-    fill(g, x + 5, y + 10, 4, 2, '#2f3a47');
-    fill(g, x + 9, y + 9, 2, 2, '#e8b07a');
+    fill(g, x + 3, y + 6, 8, 7, '#4a5563');
+    fill(g, x + 4, y + 7, 6, 3, '#8fa6b8');
+    fill(g, x + 5, y + 11, 4, 1, '#2f3a47');
+    fill(g, x + 10, y + 7, 1, 2, '#e8b07a');
     /* 컵 */
     fill(g, x + 13, y + 6, 3, 3, '#fffdf7');
-    fill(g, x + 16, y + 7, 1, 1, '#fffdf7');
-    fill(g, x + 13, y + 12, 3, 3, '#f2e3cf');
-    /* 콘센트 */
-    fill(g, x + w - 4, y + 5, 2, 2, '#dccbb4');
+    fill(g, x + 17, y + 6, 3, 3, '#fffdf7');
+    fill(g, x + 13, y + 13, 4, 3, '#f2e3cf');
+    /* 싱크대 */
+    fill(g, x + 3, y + 16, 12, 7, '#b9c6cf');
+    fill(g, x + 4, y + 17, 10, 5, '#dfe9ef');
+    fill(g, x + 5, y + 18, 4, 3, '#c9d9e2');
+    fill(g, x + 9, y + 14, 1, 3, '#8fa0ab');
+    /* 수납 손잡이 */
+    fill(g, x + 5, y + 27, 10, 1, '#8a5f3b');
+    fill(g, x + 5, y + 32, 10, 1, '#8a5f3b');
   }
 
   function drawDesk(g, x, y) {
@@ -669,7 +676,7 @@
     lightPatch(g, 272, 16, 34, 20);
 
     /* ---- 로비 가구 ---- */
-    drawRug(g, 20, 56, 90, 78);
+    drawRug(g, 24, 58, 84, 68);
     drawShelf(g, 10, 34, 12, 38);
     drawSofa(g, 30, 40);
     drawCoffeeTable(g, 46, 74);
@@ -684,6 +691,16 @@
     fill(g, 55, 130, 6, 1, '#f2dcbd');
     /* 커피 코너 */
     drawCounter(g, 10, 140, 22, 36);
+    /* 벽 쪽 낮은 수납장 */
+    fill(g, 44, 176, 34, 10, '#8a5f3b');
+    fill(g, 45, 177, 32, 7, '#b9885b');
+    fill(g, 45, 177, 32, 2, '#d8b287');
+    fill(g, 48, 180, 12, 1, '#8a5f3b');
+    fill(g, 62, 180, 12, 1, '#8a5f3b');
+    fill(g, 48, 172, 7, 5, '#d97d62');
+    fill(g, 49, 172, 5, 1, '#ecab8f');
+    fill(g, 57, 173, 6, 4, '#7fa3c9');
+    drawPlant(g, 66, 166);
     /* 독서 자리 */
     drawArmchair(g, 94, 146, 18, 16, '#c98562', '#a4613f', '#e3a684', 'right');
     drawRoundTable(g, 114, 150);

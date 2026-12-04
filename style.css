@@ -680,28 +680,33 @@ ul {
   border-radius: 5px;
   box-shadow: 0 2px 0 #dcc7a8;
   pointer-events: none;
+  white-space: nowrap;
 }
-
-.room-hit-count {
-  position: absolute;
-  right: 6px;
-  top: 6px;
-  display: inline-flex;
-  align-items: baseline;
-  gap: 1px;
-  padding: 1px 6px;
-  font-size: 9px;
-  font-weight: 700;
-  color: #7b6650;
-  background: rgba(255, 252, 244, 0.9);
-  border: 1px solid #e4d3ba;
-  border-radius: 999px;
-  pointer-events: none;
-}
-.room-hit-count b {
+.room-hit-name b {
+  margin-left: 3px;
   font-size: 10.5px;
   font-weight: 800;
-  color: #d0632c;
+  color: #cf5f27;
+}
+.room-hit-name i {
+  margin-left: -2px;
+  font-style: normal;
+  font-size: 9px;
+  font-weight: 700;
+  color: #93826d;
+}
+
+@media (min-width: 1100px) {
+  .room-hit-name {
+    font-size: 12px;
+    padding: 3px 9px;
+  }
+  .room-hit-name b {
+    font-size: 12px;
+  }
+  .room-hit-name i {
+    font-size: 10px;
+  }
 }
 
 /* 캐릭터 이름표 */
@@ -1903,12 +1908,15 @@ ul {
   .oc-label {
     max-width: 66px;
   }
-  .room-hit-count {
-    font-size: 8px;
-    padding: 0 5px;
+  .room-hit-name {
+    font-size: 9px;
+    padding: 0 4px;
   }
-  .room-hit-count b {
+  .room-hit-name b {
     font-size: 9.5px;
+  }
+  .room-hit-name i {
+    font-size: 8px;
   }
 }
 
@@ -1961,10 +1969,6 @@ ul {
     top: 4px;
     font-size: 9.5px;
     padding: 1px 5px;
-  }
-  .room-hit-count {
-    right: 4px;
-    top: 4px;
   }
   .chat-list {
     padding: 4px 10px;
