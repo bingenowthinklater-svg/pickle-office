@@ -27,7 +27,6 @@
   var ROOM_KEYS = ['lobby', 'meeting', 'work'];
 
   var SPEED = 92;          // 논리 픽셀 / 초
-  var WALK_TICK = 0.6;     // 걷기 애니메이션 기준
 
   /* 자리(발 위치)와 그 자리로 이어지는 통로 노드 */
   var SEATS = {
@@ -659,10 +658,6 @@
     }
   }
 
-  (function buildScene() {
-    /* 장면은 아래 init 에서 캔버스에 그립니다. */
-  });
-
   function paintScene(g) {
     fill(g, 0, 0, W, H, P.bg);
     /* 방 바닥 */
@@ -963,6 +958,7 @@
     now: 0,
     size: { w: 320, h: 200 },
     obstacles: [],
+    previewMode: false,
     chars: {},
     order: [],
     meId: null,
