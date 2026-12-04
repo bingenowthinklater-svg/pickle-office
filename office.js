@@ -1646,6 +1646,13 @@
       return { x: me.px, y: me.py, room: me.room, seat: me.seatIndex };
     },
 
+    roster: function () {
+      return Object.keys(state.chars).map(function (id) {
+        var ch = state.chars[id];
+        return { name: ch.name, room: ch.room, status: ch.status || '', me: Boolean(ch.me) };
+      });
+    },
+
     setActive: function (active) {
       state.active = Boolean(active);
       if (state.active) {

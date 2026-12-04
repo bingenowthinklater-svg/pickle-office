@@ -1072,17 +1072,25 @@
     var roomNode = $('#stat-room');
     if (roomNode) roomNode.textContent = ROOMS[myRoom].label;
 
-    ROOM_KEYS.forEach(function (roomKey) {
-      var count = people.filter(function (person) { return person.room === roomKey; }).length;
-      var countNode = document.querySelector('[data-count="' + roomKey + '"]');
-      if (countNode) countNode.textContent = String(count);
-    });
+    if (!office) {
+      ROOM_KEYS.forEach(function (roomKey) {
+        var count = people.filter(function (person) { return person.room === roomKey; }).length;
+        var countNode = document.querySelector('[data-count="' + roomKey + '"]');
+        if (countNode) countNode.textContent = String(count);
+      });
+    }
 
     var summary = $('#office-summary');
     if (summary) {
-      summary.textContent = people.length
-        ? '오피스 평면도. ' + people.map(function (person) {
-          return person.name + ' ' + ROOMS[person.room].label;
+      var roster = office && office.roster ? office.roster() : null;
+      if (!roster) {
+        roster = people.map(function (person) {
+          return { name: person.name, room: person.room };
+        });
+      }
+      summary.textContent = roster.length
+        ? '오피스 평면도. ' + roster.map(function (item) {
+          return item.name + ' ' + ROOMS[item.room].label;
         }).join(', ')
         : '오피스 평면도. 지금은 아무도 없어요.';
     }
