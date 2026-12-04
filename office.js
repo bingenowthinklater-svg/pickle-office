@@ -1600,6 +1600,11 @@
         }
         return;
       }
+      /* 맵을 보고 있지 않을 때는 바로 그 자리로 옮겨 둡니다. */
+      if (!state.active) {
+        api.teleport(roomKey);
+        return;
+      }
       startWalk(me, roomKey);
     },
 

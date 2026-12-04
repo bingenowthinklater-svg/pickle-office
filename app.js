@@ -1315,14 +1315,13 @@
     }
 
     var office = officeApi();
-    if (office) {
-      office.setActive(view === 'map');
-      if ((view === 'meeting' || view === 'work') && office.room() !== view) {
-        office.goTo(view);
-      }
-    }
+    if (office) office.setActive(view === 'map');
 
+    /* 오피스 캐릭터를 먼저 만든 뒤(setPeople) 방 이동을 처리합니다. */
     renderMap();
+    if (office && (view === 'meeting' || view === 'work') && office.room() !== view) {
+      office.goTo(view);
+    }
     syncPresence().catch(function (err) { console.warn('[pickle-office] presence', err); });
 
     if (view === 'meeting') {
