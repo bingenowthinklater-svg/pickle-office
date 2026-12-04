@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>영상 도구 · 소리 빼기와 움짤</title>
+<meta name="description" content="영상에서 소리만 WAV로 뽑고, 원하는 구간을 움짤(GIF)로 만드는 도구. 영상은 기기 밖으로 나가지 않습니다.">
+<meta name="theme-color" content="#e11d48">
+<meta name="color-scheme" content="light">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" type="image/png" href="./icons/icon-192.png">
+<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="영상도구">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<header class="appbar">
+  <a class="backbtn" href="../index.html" aria-label="도구 목록으로">←</a>
+  <div class="titles">
+    <h1>영상 도구</h1>
+    <p>소리만 빼기 · 구간 움짤 만들기</p>
+  </div>
+  <span class="badge-local">기기 안에서만</span>
+</header>
+
+<main class="wrap">
+  <section class="card">
+    <div class="card-head">
+      <h2>영상 선택</h2>
+      <span class="hint-inline" id="fileMeta">아직 없음</span>
+    </div>
+    <input type="file" id="fileInput" accept="video/*,audio/*" hidden>
+    <button class="dropzone" type="button" id="pickBtn">
+      <span class="dz-icon" aria-hidden="true">＋</span>
+      <span class="dz-title">영상 파일 고르기</span>
+      <span class="dz-sub">MP4 · WebM · MOV · M4V (폰 갤러리에서 선택)</span>
+    </button>
+    <div class="video-wrap" id="videoWrap" hidden>
+      <video id="video" controls playsinline preload="metadata"></video>
+      <p class="video-info" id="videoInfo"></p>
+    </div>
+    <p class="help">파일은 서버로 올라가지 않아요. 브라우저가 이 기기에서 직접 읽습니다.</p>
+  </section>
+
+  <section class="card">
+    <div class="card-head">
+      <h2>1. 소리만 빼기 (WAV)</h2>
+      <span class="pill">오디오 추출</span>
+    </div>
+    <p class="help top">영상에 들어 있는 소리를 WAV 파일로 뽑아 바로 들을 수 있어요.</p>
+    <button class="btn primary big" type="button" id="audioBtn" disabled>소리 추출하기</button>
+    <div class="progress" id="audioProgress" hidden>
+      <div class="bar"><div class="bar-fill" id="audioBar"></div></div>
+      <p class="prog-text" id="audioStatus">준비 중…</p>
+    </div>
+    <div class="audio-result" id="audioResult" hidden>
+      <audio id="audioPlayer" controls></audio>
+      <p class="result-info" id="audioInfo"></p>
+      <a class="btn primary" id="audioDownload" download="sound.wav" role="button">WAV로 저장</a>
+    </div>
+    <p class="warn" id="audioWarn" hidden></p>
+  </section>
+
+  <section class="card">
+    <div class="card-head">
+      <h2>2. 움짤 만들기 (GIF)</h2>
+      <span class="pill">구간 · FPS · 폭</span>
+    </div>
+    <p class="help top">원하는 구간만 골라 애니메이션 GIF로 만들어요. 소리는 들어가지 않아요.</p>
+
+    <div class="grid2">
+      <label class="field">
+        <span class="label">시작 (초)</span>
+        <input class="input" id="startSec" type="number" inputmode="decimal" min="0" step="0.1" value="0">
+      </label>
+      <label class="field">
+        <span class="label">끝 (초)</span>
+        <input class="input" id="endSec" type="number" inputmode="decimal" min="0.1" step="0.1" value="5">
+      </label>
+    </div>
+    <div class="quick">
+      <button class="btn small ghost" type="button" id="useCurrent">현재 위치를 시작으로</button>
+      <button class="btn small ghost" type="button" id="useFull">영상 끝까지</button>
+    </div>
+
+    <div class="grid2">
+      <label class="field">
+        <span class="label">초당 프레임 (FPS)</span>
+        <select class="input" id="fps">
+          <option value="5">5 (가볍게)</option>
+          <option value="8" selected>8 (기본)</option>
+          <option value="10">10</option>
+          <option value="12">12 (부드럽게)</option>
+        </select>
+      </label>
+      <label class="field">
+        <span class="label">가로 폭</span>
+        <select class="input" id="gifWidth">
+          <option value="320" selected>320px (기본)</option>
+          <option value="480">480px (선명)</option>
+          <option value="240">240px (아주 가볍게)</option>
+        </select>
+      </label>
+    </div>
+
+    <button class="btn primary big" type="button" id="gifBtn" disabled>움짤 만들기</button>
+    <div class="progress" id="gifProgress" hidden>
+      <div class="bar"><div class="bar-fill" id="gifBar"></div></div>
+      <p class="prog-text" id="gifStatus">준비 중…</p>
+    </div>
+    <div class="gif-result" id="gifResult" hidden>
+      <img id="gifPreview" alt="만들어진 움짤 미리보기">
+      <p class="result-info" id="gifInfo"></p>
+      <a class="btn primary" id="gifDownload" download="animation.gif" role="button">GIF로 저장</a>
+    </div>
+    <p class="warn" id="gifWarn" hidden></p>
+  </section>
+
+  <p class="foot-note">외부 서버·CDN을 쓰지 않고, 브라우저에 들어 있는 기능과 앱에 포함된 인코더로만 처리합니다.</p>
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="./app.js"></script>
+</body>
+</html>

@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>더치페이 계산기</title>
+<meta name="description" content="메뉴와 먹은 사람만 고르면 1인당 금액과 카카오톡 정산 문구를 바로 만들어 주는 계산기. 계산은 전부 폰 안에서만 합니다.">
+<meta name="theme-color" content="#f97316">
+<meta name="color-scheme" content="light">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" type="image/png" href="./icons/icon-192.png">
+<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="더치페이">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<header class="appbar">
+  <a class="backbtn" href="../index.html" aria-label="도구 목록으로">←</a>
+  <div class="titles">
+    <h1>더치페이 계산기</h1>
+    <p>메뉴랑 먹은 사람만 고르면 끝</p>
+  </div>
+  <span class="badge-local" title="모든 계산은 이 폰 안에서만 이뤄집니다">기기 안에서만</span>
+</header>
+
+<main class="wrap">
+  <section class="card" id="peopleCard">
+    <div class="card-head">
+      <h2>참여자 <span class="count" id="peopleCount">0</span></h2>
+      <span class="hint-inline">이름을 눌러 바로 고칠 수 있어요</span>
+    </div>
+    <ul class="people" id="peopleList"></ul>
+    <div class="empty" id="peopleEmpty" hidden>
+      <p>함께 먹은 사람을 먼저 추가해 주세요.</p>
+      <button class="btn ghost" type="button" id="seedExample">예시로 채워 보기</button>
+    </div>
+    <form class="addbar" id="addPersonForm">
+      <input class="input" id="personName" type="text" placeholder="이름 (예: 지민)" maxlength="12" autocomplete="off" enterkeyhint="done">
+      <button class="btn primary" type="submit">추가</button>
+    </form>
+  </section>
+
+  <section class="card">
+    <div class="card-head">
+      <h2>메뉴와 금액</h2>
+      <button class="btn small ghost" type="button" id="addItemBtn">+ 메뉴 추가</button>
+    </div>
+    <div id="itemsList"></div>
+    <p class="help" id="noItems" hidden>메뉴를 추가하고, 그 메뉴를 먹은 사람을 눌러 주세요.</p>
+    <p class="help">아무도 먹지 않은 메뉴는 계산에서 빠져요. 나눠 담을 때 생기는 1원 단위 잔돈은 아래 결과에 표시해 드려요.</p>
+  </section>
+
+  <section class="card result" id="resultCard">
+    <div class="card-head">
+      <h2>정산 결과</h2>
+      <span class="pill" id="resultPill">0원</span>
+    </div>
+    <div class="result-empty" id="resultEmpty">메뉴와 참여자를 넣으면 1인당 금액을 계산해 드려요.</div>
+    <ul class="shares" id="sharesList"></ul>
+    <p class="roundnote" id="roundNote" hidden></p>
+  </section>
+
+  <section class="card">
+    <div class="card-head">
+      <h2>카카오톡에 보낼 문구</h2>
+      <button class="btn small ghost" type="button" id="shareBtn" hidden>공유</button>
+    </div>
+    <label class="field">
+      <span class="label">받을 계좌 (선택)</span>
+      <input class="input" id="accountInput" type="text" inputmode="text" placeholder="예: 카카오뱅크 3333-01-1234567" autocomplete="off">
+    </label>
+    <textarea class="msg" id="messageBox" readonly rows="12" aria-label="카카오톡에 보낼 정산 문구"></textarea>
+    <button class="btn primary big" type="button" id="copyBtn">문구 복사하기</button>
+    <p class="help center">복사한 뒤 카카오톡 대화창에 붙여넣으면 됩니다.</p>
+  </section>
+
+  <footer class="foot">
+    <button class="linkbtn" type="button" id="resetAll">모두 지우기</button>
+    <a class="linkbtn" href="../index.html">다른 생활 도구 보기</a>
+    <p>서버로 보내는 데이터 없이, 이 기기의 브라우저에만 저장됩니다.</p>
+  </footer>
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="./app.js"></script>
+</body>
+</html>

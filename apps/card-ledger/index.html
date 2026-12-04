@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>카드 문자 가계부</title>
+<meta name="description" content="카드 결제 문자를 붙여 넣으면 가게·금액·날짜를 뽑아 분류해 주는 가계부. 문자 내용은 이 기기 밖으로 나가지 않습니다.">
+<meta name="theme-color" content="#059669">
+<meta name="color-scheme" content="light">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" type="image/png" href="./icons/icon-192.png">
+<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="카드가계부">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<header class="appbar">
+  <a class="backbtn" href="../index.html" aria-label="도구 목록으로">←</a>
+  <div class="titles">
+    <h1>카드 문자 가계부</h1>
+    <p>결제 문자를 붙여 넣으면 자동 정리</p>
+  </div>
+  <span class="badge-local">기기 안에서만</span>
+</header>
+
+<main class="wrap">
+  <section class="card">
+    <div class="card-head">
+      <h2>결제 문자 붙여넣기</h2>
+      <span class="hint-inline">여러 건 한 번에 OK</span>
+    </div>
+    <textarea class="paste" id="pasteBox" rows="6" spellcheck="false"
+      placeholder="예시)
+[Web발신]
+신한카드(1234)승인 홍길동 12,500원 일시불 12/04 14:20 스타벅스강남점
+삼성카드 승인 홍길동 8,000원 일시불 12/04 09:12 김밥천국 역삼점"></textarea>
+    <div class="paste-actions">
+      <button class="btn ghost" type="button" id="clearPaste">지우기</button>
+      <button class="btn primary" type="button" id="parseBtn">문자 분석해서 추가</button>
+    </div>
+    <p class="help">카드사마다 형식이 조금씩 달라도 가게·금액·날짜·카드사를 뽑아 냅니다. 붙여 넣은 문자는 서버로 보내지 않고 이 브라우저 안에서만 처리해요.</p>
+  </section>
+
+  <section class="summary">
+    <div class="month-nav">
+      <button class="navbtn" type="button" id="prevMonth" aria-label="이전 달">‹</button>
+      <span class="month-label" id="monthLabel">2026년 12월</span>
+      <button class="navbtn" type="button" id="nextMonth" aria-label="다음 달">›</button>
+    </div>
+    <p class="sum-total"><span id="monthTotal">0</span><span class="unit">원</span></p>
+    <p class="sum-meta" id="monthMeta">아직 기록이 없어요</p>
+    <div class="bars" id="bars"></div>
+  </section>
+
+  <section class="card">
+    <div class="card-head">
+      <h2>내역 <span class="count" id="entryCount">0</span></h2>
+      <button class="btn small ghost" type="button" id="todayBtn">이번 달</button>
+    </div>
+    <label class="search">
+      <span class="search-ico" aria-hidden="true">⌕</span>
+      <input class="search-input" id="searchInput" type="search" placeholder="가게 이름으로 찾기" autocomplete="off">
+    </label>
+    <div id="ledger"></div>
+    <p class="help" id="searchHint" hidden>찾는 동안에는 모든 달에서 검색해요.</p>
+    <div class="empty" id="ledgerEmpty">
+      <p>붙여 넣은 결제 문자가 여기에 쌓여요.<br>카드사 앱이나 문자함에서 결제 문자를 복사해 보세요.</p>
+    </div>
+  </section>
+
+  <p class="foot-note">모든 기록은 이 브라우저에만 저장됩니다. 브라우저 데이터를 지우면 함께 사라져요.</p>
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="./app.js"></script>
+</body>
+</html>

@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>구독 결제 관리</title>
+<meta name="description" content="넷플릭스·쿠팡 같은 구독을 적어 두면 다음 결제일과 D-day, 한 달 합계를 계산해 주는 노트. 저장은 이 기기 안에서만.">
+<meta name="theme-color" content="#6d4aff">
+<meta name="color-scheme" content="light">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" type="image/png" href="./icons/icon-192.png">
+<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="구독관리">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<header class="appbar">
+  <a class="backbtn" href="../index.html" aria-label="도구 목록으로">←</a>
+  <div class="titles">
+    <h1>구독 결제 관리</h1>
+    <p>다음 결제일과 한 달 합계</p>
+  </div>
+  <span class="badge-local">기기 안에서만</span>
+</header>
+
+<main class="wrap">
+  <section class="summary">
+    <p class="summary-label">한 달 환산 합계</p>
+    <p class="summary-big"><span id="monthlyTotal">0</span><span class="unit">원</span></p>
+    <div class="summary-grid">
+      <div>
+        <p class="k">이번 달 결제 예정</p>
+        <p class="v" id="thisMonthTotal">0원</p>
+      </div>
+      <div>
+        <p class="k">1년 환산</p>
+        <p class="v" id="yearTotal">0원</p>
+      </div>
+    </div>
+    <p class="summary-next" id="nextUp">구독을 추가하면 다음 결제일을 알려 드려요.</p>
+  </section>
+
+  <section class="card" id="soonCard" hidden>
+    <div class="card-head"><h2>곧 결제돼요</h2><span class="hint-inline">7일 이내</span></div>
+    <ul class="soon" id="soonList"></ul>
+  </section>
+
+  <section class="card">
+    <div class="card-head">
+      <h2>내 구독 <span class="count" id="subCount">0</span></h2>
+      <button class="btn small ghost" type="button" id="openAddTop">+ 추가</button>
+    </div>
+    <ul class="subs" id="subList"></ul>
+    <div class="empty" id="subEmpty">
+      <p>아직 적어 둔 구독이 없어요.<br>넷플릭스, 쿠팡 와우처럼 매달 나가는 돈을 적어 보세요.</p>
+      <button class="btn ghost" type="button" id="seedExample">예시 3개 넣어 보기</button>
+    </div>
+  </section>
+
+  <p class="foot-note">결제일 계산은 기기 안에서만 이뤄지고, 적어 둔 내용은 이 브라우저에만 저장됩니다.</p>
+</main>
+
+<div class="bottom-bar">
+  <button class="btn primary big" type="button" id="addBtn">구독 추가하기</button>
+</div>
+
+<!-- 추가/수정 시트 -->
+<div class="sheet-backdrop" id="sheetBackdrop" hidden>
+  <section class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <div class="sheet-grab" aria-hidden="true"></div>
+    <div class="sheet-head">
+      <h2 id="sheetTitle">구독 추가</h2>
+      <button class="iconbtn" type="button" id="closeSheet" aria-label="닫기">✕</button>
+    </div>
+
+    <div class="presets" id="presets" aria-label="자주 쓰는 구독">
+      <button class="chip" type="button" data-preset="netflix">넷플릭스</button>
+      <button class="chip" type="button" data-preset="youtube">유튜브 프리미엄</button>
+      <button class="chip" type="button" data-preset="coupang">쿠팡 로켓와우</button>
+      <button class="chip" type="button" data-preset="melon">멜론</button>
+      <button class="chip" type="button" data-preset="tving">티빙</button>
+      <button class="chip" type="button" data-preset="disney">디즈니+</button>
+      <button class="chip" type="button" data-preset="spotify">스포티파이</button>
+    </div>
+    <p class="help tight">예시 금액이 채워져요. 실제 결제 금액으로 고쳐 주세요.</p>
+
+    <form id="subForm" novalidate>
+      <label class="field">
+        <span class="label">서비스 이름</span>
+        <input class="input" id="fName" type="text" placeholder="예: 넷플릭스" maxlength="24" autocomplete="off" required>
+      </label>
+      <label class="field">
+        <span class="label">결제 금액</span>
+        <div class="money">
+          <input class="input" id="fAmount" type="text" inputmode="numeric" placeholder="13,500" autocomplete="off" required>
+          <span class="money-unit">원</span>
+        </div>
+      </label>
+      <div class="field">
+        <span class="label">결제 주기</span>
+        <div class="segmented" role="group" aria-label="결제 주기">
+          <button type="button" class="seg on" id="cycleMonthly" data-cycle="monthly" aria-pressed="true">매달</button>
+          <button type="button" class="seg" id="cycleYearly" data-cycle="yearly" aria-pressed="false">매년</button>
+        </div>
+      </div>
+      <label class="field">
+        <span class="label">첫 결제일 (또는 다음 결제일)</span>
+        <input class="input" id="fAnchor" type="date" required>
+        <span class="help" id="anchorHelp">매달 같은 날짜에 결제돼요. 31일처럼 없는 날은 그 달 마지막 날로 계산해요.</span>
+      </label>
+      <label class="field">
+        <span class="label">분류</span>
+        <select class="input" id="fCategory">
+          <option value="동영상">동영상</option>
+          <option value="음악">음악</option>
+          <option value="쇼핑">쇼핑</option>
+          <option value="통신">통신</option>
+          <option value="업무·AI">업무·AI</option>
+          <option value="생활">생활</option>
+          <option value="기타">기타</option>
+        </select>
+      </label>
+      <div class="sheet-actions">
+        <button class="btn danger" type="button" id="deleteSub" hidden>삭제</button>
+        <button class="btn primary" type="submit" id="saveSub">저장</button>
+      </div>
+    </form>
+  </section>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="./app.js"></script>
+</body>
+</html>

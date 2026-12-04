@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>긴 캡처 이어 붙이기</title>
+<meta name="description" content="카톡 캡처 여러 장을 세로로 이어 붙여 한 장의 긴 이미지로 만들어 주는 도구. 사진은 기기 밖으로 나가지 않습니다.">
+<meta name="theme-color" content="#2563eb">
+<meta name="color-scheme" content="light">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" type="image/png" href="./icons/icon-192.png">
+<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="캡처 붙이기">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<header class="appbar">
+  <a class="backbtn" href="../index.html" aria-label="도구 목록으로">←</a>
+  <div class="titles">
+    <h1>긴 캡처 이어 붙이기</h1>
+    <p>여러 장을 세로로 한 장에</p>
+  </div>
+  <span class="badge-local">기기 안에서만</span>
+</header>
+
+<main class="wrap">
+  <section class="card">
+    <div class="card-head">
+      <h2>이미지 <span class="count" id="imgCount">0</span></h2>
+      <button class="btn small ghost" type="button" id="pickBtn">+ 이미지 선택</button>
+    </div>
+    <input type="file" id="fileInput" accept="image/*" multiple hidden>
+    <ul class="thumbs" id="thumbs"></ul>
+    <div class="empty" id="emptyState">
+      <p>카톡·웹 페이지 캡처를 여러 장 고르면<br>위에서 아래로 차례대로 이어 붙여요.</p>
+      <button class="btn ghost" type="button" id="pickBtn2">이미지 선택</button>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card-head"><h2>자르기 · 폭 맞춤</h2><span class="hint-inline">겹치는 부분을 잘라 내세요</span></div>
+
+    <div class="field">
+      <span class="label">가로 폭</span>
+      <select class="input" id="widthMode">
+        <option value="narrow">가장 좁은 이미지에 맞춤 (기본)</option>
+        <option value="wide">가장 넓은 이미지에 맞춤</option>
+        <option value="custom">직접 지정</option>
+      </select>
+      <div class="custom-width" id="customWidthWrap" hidden>
+        <input class="input" id="customWidth" type="number" inputmode="numeric" min="100" max="4000" step="10" value="390">
+        <span class="unit">px</span>
+      </div>
+    </div>
+
+    <div class="field">
+      <span class="label">위쪽 자르기 <b id="topVal">0%</b></span>
+      <input class="range" id="cropTop" type="range" min="0" max="20" step="0.5" value="0">
+    </div>
+    <div class="field">
+      <span class="label">아래쪽 자르기 <b id="bottomVal">0%</b></span>
+      <input class="range" id="cropBottom" type="range" min="0" max="20" step="0.5" value="0">
+    </div>
+    <label class="check">
+      <input type="checkbox" id="skipFirstTop" checked>
+      <span>첫 장은 위쪽을 자르지 않기 (상태바 살리기)</span>
+    </label>
+    <label class="check">
+      <input type="checkbox" id="skipLastBottom" checked>
+      <span>마지막 장은 아래쪽을 자르지 않기 (입력창 살리기)</span>
+    </label>
+
+    <div class="field">
+      <span class="label">파일 형식</span>
+      <div class="segmented" role="group" aria-label="파일 형식">
+        <button type="button" class="seg on" id="fmtPng" data-fmt="png" aria-pressed="true">PNG (선명)</button>
+        <button type="button" class="seg" id="fmtJpg" data-fmt="jpeg" aria-pressed="false">JPG (가벼움)</button>
+      </div>
+    </div>
+    <div class="field" id="qualityWrap" hidden>
+      <span class="label">JPG 화질 <b id="qualityVal">90%</b></span>
+      <input class="range" id="quality" type="range" min="50" max="100" step="5" value="90">
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card-head"><h2>미리보기</h2><span class="hint-inline" id="sizeInfo">이미지를 넣어 주세요</span></div>
+    <div class="preview-box" id="previewBox">
+      <p class="preview-empty" id="previewEmpty">이미지를 넣으면 여기에 이어 붙인 모습이 보여요.</p>
+      <canvas id="previewCanvas"></canvas>
+    </div>
+    <button class="btn primary big" type="button" id="stitchBtn" disabled>한 장으로 이어 붙이기</button>
+    <div class="result" id="result" hidden>
+      <img id="resultImg" alt="이어 붙인 결과 미리보기">
+      <p class="result-info" id="resultInfo"></p>
+      <a class="btn primary" id="downloadBtn" download="long-stitch.png" role="button">이미지로 저장</a>
+    </div>
+    <p class="help">사진은 브라우저 안에서만 합쳐지고 어디에도 업로드되지 않아요. 저장한 이미지는 폰 갤러리나 다운로드 폴더에 들어가요.</p>
+  </section>
+
+  <p class="foot-note">홈 화면에 추가하면 앱처럼 열려요. (브라우저 메뉴 → 홈 화면에 추가)</p>
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="./app.js"></script>
+</body>
+</html>
